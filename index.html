@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Lesson 12: The Nano World | STS</title>
+
+  <!-- ====================================================
+       GOOGLE FONTS — loaded inline as @import for offline fallback
+       We use system-safe + web-loaded fonts with fallback stacks
+       ==================================================== -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap');
+
+    /* =====================================================
+       CSS CUSTOM PROPERTIES — DESIGN TOKENS
+       ===================================================== */
+    :root {
+      /* ── NEW THEME: Warm Cream + Deep Emerald ── */
+      --nano-deep:    #0d2b1f;       /* deep forest green (replaces near-black navy) */
+      --nano-navy:    #f5f0e8;       /* warm cream (replaces dark navy – used for nav bg) */
+      --nano-blue:    #1a5c3a;       /* rich emerald green */
+      --nano-mid:     #1e7a4a;       /* medium emerald */
+      --nano-sky:     #27a35f;       /* bright green */
+      --nano-glow:    #2ecc80;       /* vivid mint-green accent */
+      --nano-cyan:    #0f7a5a;       /* deep teal (replaces cyan) */
+      --nano-gold:    #c8790a;       /* warm amber-gold */
+      --nano-amber:   #e08c1a;       /* golden orange */
+      --nano-green:   #1a8a50;       /* success green */
+      --nano-coral:   #c0392b;       /* deep red for warnings */
+      --nano-purple:  #6b3fa0;       /* rich violet accent */
+      --text-bright:  #1a1a1a;       /* near-black for high contrast on light bg */
+      --text-soft:    #2d4a3e;       /* dark forest green for body text */
+      --text-dim:     #5a7a6a;       /* muted green-grey */
+      --card-bg:      rgba(255,252,245,0.92);  /* warm white card */
+      --card-border:  rgba(30,122,74,0.22);    /* soft green border */
+      --glass:        rgba(245,240,232,0.88);
+      --radius-sm:    8px;
+      --radius-md:    14px;
+      --radius-lg:    22px;
+      --shadow-glow:  0 4px 24px rgba(30,122,74,0.18);
+      --transition:   0.3s cubic-bezier(0.4,0,0.2,1);
+      --font-display: 'Orbitron', 'Courier New', monospace;
+      --font-body:    'Exo 2', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    /* =====================================================
+       RESET & BASE
+       ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(160deg, #e8f5ee 0%, #f5f0e8 35%, #eaf4f0 65%, #f0ece0 100%);
+      background-attachment: fixed;
+      color: var(--text-bright);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    /* =====================================================
+       ANIMATED STARFIELD BACKGROUND
+       ===================================================== */
+    #starfield {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    }
+    .star {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, #2ecc80, #1a5c3a);
+      animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0.08; transform: scale(1); }
+      50%      { opacity: 0.22; transform: scale(1.4); }
+    }
+
+    /* Floating atom particles */
+    .particle {
+      position: fixed; border-radius: 50%; pointer-events: none;
+      animation: drift var(--pd, 8s) ease-in-out infinite alternate;
+      z-index: 0; opacity: 0.07;
+    }
+    @keyframes drift {
+      0%   { transform: translate(0,0) scale(1); }
+      100% { transform: translate(var(--dx,30px), var(--dy,20px)) scale(1.2); }
+    }
+
+    /* =====================================================
+       LAYOUT WRAPPER
+       ===================================================== */
+    #app { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+
+    /* =====================================================
+       HERO HEADER
+       ===================================================== */
+    .hero {
+      position: relative; padding: 48px 24px 40px;
+      text-align: center; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(46,204,128,0.18) 0%, transparent 70%);
+      animation: pulseGlow 5s ease-in-out infinite alternate;
+    }
+    @keyframes pulseGlow {
+      0%   { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    /* School header bar */
+    .school-bar {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .school-logo {
+      width: 72px; height: 72px; border-radius: 50%;
+      border: 3px solid var(--nano-gold);
+      box-shadow: 0 0 18px rgba(255,214,0,0.5);
+      background: var(--nano-navy);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .school-logo svg { width: 68px; height: 68px; }
+    .school-info { text-align: left; }
+    .school-info h4 {
+      font-family: var(--font-display); font-size: 0.65rem;
+      color: #0d2b1f; letter-spacing: 0.08em; line-height: 1.4;
+      text-transform: uppercase; font-weight: 700;
+    }
+    .school-info p { font-size: 0.72rem; color: #2d4a3e; font-weight: 500; }
+
+    .lesson-tag {
+      display: inline-block; font-family: var(--font-display);
+      font-size: 0.65rem; letter-spacing: 0.15em; color: var(--nano-mid);
+      border: 1px solid var(--nano-mid); border-radius: 30px;
+      padding: 4px 16px; margin-bottom: 14px;
+      text-transform: uppercase; animation: borderPulse 2s ease-in-out infinite;
+      background: rgba(30,122,74,0.08);
+    }
+    @keyframes borderPulse {
+      0%,100% { box-shadow: 0 0 6px rgba(46,204,128,0.3); }
+      50%      { box-shadow: 0 0 18px rgba(46,204,128,0.7); }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display); font-size: clamp(1.8rem,5vw,3.2rem);
+      font-weight: 900; line-height: 1.1;
+      background: linear-gradient(135deg, #0f7a5a 0%, #1e7a4a 40%, #c8790a 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 10px;
+    }
+    .hero-sub {
+      font-size: 0.95rem; color: var(--text-soft); margin-bottom: 24px; font-weight: 500;
+    }
+
+    /* Nano scale visual infographic */
+    .scale-bar {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; margin: 24px auto 0; max-width: 600px; overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .scale-item {
+      display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 60px;
+    }
+    .scale-dot {
+      border-radius: 50%; margin-bottom: 6px; transition: transform 0.2s;
+    }
+    .scale-dot:hover { transform: scale(1.2); }
+    .scale-label { font-size: 0.6rem; color: #2d4a3e; font-weight: 600; text-align: center; line-height: 1.3; }
+    .scale-value { font-size: 0.55rem; color: var(--nano-cyan); font-family: var(--font-display); }
+    .scale-line { flex: 1; height: 2px; background: linear-gradient(90deg, #6b3fa0, #2ecc80); align-self: center; margin-top: -18px; }
+
+    /* Creator card */
+    .creator-card {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(255,252,245,0.95); border: 1px solid rgba(30,122,74,0.25);
+      border-radius: var(--radius-md); padding: 14px 20px;
+      margin: 28px 0 0; backdrop-filter: blur(12px);
+      box-shadow: 0 2px 16px rgba(30,122,74,0.1);
+    }
+    .creator-photo {
+      width: 60px; height: 60px; border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--nano-glow); flex-shrink: 0;
+      background: var(--nano-blue); display: flex; align-items: center; justify-content: center;
+    }
+    .creator-photo svg { width: 58px; height: 58px; }
+    .creator-info { flex: 1; }
+    .creator-info strong { font-family: var(--font-display); font-size: 0.8rem; color: #0d2b1f; display: block; }
+    .creator-info span { font-size: 0.72rem; color: #2d4a3e; font-weight: 500; }
+
+    /* =====================================================
+       NAVIGATION TABS
+       ===================================================== */
+    .tab-nav {
+      display: flex; overflow-x: auto; gap: 4px;
+      padding: 4px; background: rgba(255,252,245,0.95);
+      border-radius: var(--radius-md); margin: 28px 0 24px;
+      scrollbar-width: thin; scrollbar-color: var(--nano-mid) transparent;
+      border: 1px solid rgba(30,122,74,0.2);
+      box-shadow: 0 2px 12px rgba(30,122,74,0.08);
+    }
+    .tab-nav::-webkit-scrollbar { height: 3px; }
+    .tab-nav::-webkit-scrollbar-thumb { background: var(--nano-mid); border-radius: 2px; }
+
+    .tab-btn {
+      flex-shrink: 0; padding: 10px 16px; border: none; cursor: pointer;
+      border-radius: var(--radius-sm); font-family: var(--font-body);
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em;
+      transition: var(--transition); background: transparent; color: #2d4a3e;
+      display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .tab-btn:hover { background: rgba(30,122,74,0.1); color: var(--nano-mid); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0d2b1f, #1a5c3a);
+      color: #f5f0e8; box-shadow: 0 2px 12px rgba(13,43,31,0.3);
+    }
+    .tab-btn .ti { font-size: 1rem; }
+
+    /* =====================================================
+       SECTION PANELS
+       ===================================================== */
+    .panel { display: none; animation: fadeIn 0.4s ease-out; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* =====================================================
+       CARDS & CONTENT BLOCKS
+       ===================================================== */
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-md); padding: 22px 24px;
+      margin-bottom: 18px; backdrop-filter: blur(8px);
+      transition: border-color var(--transition);
+    }
+    .card:hover { border-color: rgba(30,122,74,0.5); box-shadow: 0 4px 20px rgba(30,122,74,0.1); }
+
+    .card h2 {
+      font-family: var(--font-display); font-size: 1.15rem;
+      color: #0d2b1f; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card h2 .icon { font-size: 1.3rem; }
+    .card h3 {
+      font-family: var(--font-body); font-size: 0.95rem; font-weight: 700;
+      color: #1a5c3a; margin: 14px 0 6px;
+    }
+    .card p { font-size: 0.9rem; color: #2d4a3e; margin-bottom: 10px; font-weight: 400; }
+    .card ul { padding-left: 18px; }
+    .card ul li { font-size: 0.88rem; color: #2d4a3e; margin-bottom: 6px; }
+
+    /* Section heading pill */
+    .section-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #0d2b1f, #1a5c3a);
+      border-radius: 30px; padding: 6px 16px; margin-bottom: 20px;
+      font-family: var(--font-display); font-size: 0.7rem;
+      color: #f5f0e8; letter-spacing: 0.1em; text-transform: uppercase;
+      border: 1px solid rgba(46,204,128,0.4);
+    }
+
+    /* Learning outcomes */
+    .outcome-list { list-style: none; padding: 0; }
+    .outcome-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(30,122,74,0.08); border-left: 3px solid var(--nano-mid);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 14px; margin-bottom: 8px;
+      font-size: 0.88rem; color: #1a1a1a; transition: var(--transition);
+    }
+    .outcome-list li:hover { background: rgba(30,122,74,0.15); border-left-color: var(--nano-sky); }
+    .outcome-num {
+      font-family: var(--font-display); font-size: 0.7rem;
+      color: var(--nano-gold); min-width: 22px; padding-top: 2px;
+    }
+
+    /* =====================================================
+       TIMELINE
+       ===================================================== */
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+      width: 2px; background: linear-gradient(180deg, #6b3fa0, #2ecc80);
+    }
+    .timeline-item { position: relative; margin-bottom: 24px; }
+    .timeline-dot {
+      position: absolute; left: -26px; top: 6px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #2ecc80; border: 2px solid #f5f0e8;
+      box-shadow: 0 0 8px rgba(46,204,128,0.6);
+    }
+    .timeline-year {
+      font-family: var(--font-display); font-size: 0.7rem;
+      color: #c8790a; margin-bottom: 4px; letter-spacing: 0.08em; font-weight: 700;
+    }
+    .timeline-title { font-weight: 700; color: #0d2b1f; font-size: 0.92rem; margin-bottom: 4px; }
+    .timeline-text { font-size: 0.85rem; color: #2d4a3e; }
+
+    /* =====================================================
+       COLLAPSIBLE ACCORDION
+       ===================================================== */
+    .accordion { border-radius: var(--radius-md); overflow: hidden; margin-bottom: 18px; border: 1px solid var(--card-border); }
+    .accordion-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; cursor: pointer; background: rgba(30,122,74,0.08);
+      font-weight: 600; font-size: 0.92rem; color: #0d2b1f;
+      transition: background var(--transition); user-select: none;
+      border: none; width: 100%; text-align: left;
+    }
+    .accordion-header:hover { background: rgba(30,122,74,0.15); }
+    .accordion-header.open { background: linear-gradient(135deg, rgba(13,43,31,0.9), rgba(26,92,58,0.85)); color: #f5f0e8; }
+    .accordion-arrow { font-size: 1rem; transition: transform var(--transition); }
+    .accordion-header.open .accordion-arrow { transform: rotate(180deg); }
+    .accordion-body {
+      max-height: 0; overflow: hidden; transition: max-height 0.45s ease;
+      background: rgba(245,240,232,0.97);
+    }
+    .accordion-body.open { max-height: 600px; }
+    .accordion-body-inner { padding: 16px 18px; font-size: 0.87rem; color: #2d4a3e; }
+
+    /* =====================================================
+       APPLICATION GRID
+       ===================================================== */
+    .app-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-top: 12px;
+    }
+    .app-tile {
+      background: linear-gradient(135deg, rgba(255,252,245,0.98), rgba(234,244,240,0.95));
+      border: 1px solid var(--card-border); border-radius: var(--radius-md);
+      padding: 18px 16px; cursor: pointer; transition: var(--transition);
+      text-align: center;
+    }
+    .app-tile:hover {
+      transform: translateY(-4px);
+      border-color: var(--nano-mid);
+      box-shadow: 0 6px 24px rgba(30,122,74,0.2);
+    }
+    .app-tile .tile-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+    .app-tile h4 { font-size: 0.88rem; font-weight: 700; color: #0d2b1f; margin-bottom: 6px; }
+    .app-tile p { font-size: 0.78rem; color: #2d4a3e; line-height: 1.5; }
+
+    /* =====================================================
+       SVG INFOGRAPHIC – ATOM DIAGRAM
+       ===================================================== */
+    .infographic-wrap {
+      display: flex; justify-content: center; margin: 20px 0;
+    }
+    .infographic-wrap svg { max-width: 100%; }
+
+    /* =====================================================
+       QUIZ SECTION
+       ===================================================== */
+    .quiz-progress {
+      display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .qp-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: #c8e6d4; border: 2px solid rgba(30,122,74,0.3);
+      transition: var(--transition);
+    }
+    .qp-dot.answered { background: var(--nano-green); border-color: var(--nano-green); }
+    .qp-dot.current { background: #c8790a; border-color: #c8790a; box-shadow: 0 0 8px rgba(200,121,10,0.5); }
+    .qp-dot.wrong { background: var(--nano-coral); border-color: var(--nano-coral); }
+
+    .quiz-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-md); padding: 24px; backdrop-filter: blur(8px);
+    }
+    .quiz-num {
+      font-family: var(--font-display); font-size: 0.65rem;
+      color: #c8790a; letter-spacing: 0.1em; margin-bottom: 8px; font-weight: 700;
+    }
+    .quiz-question { font-size: 1rem; font-weight: 600; color: #1a1a1a; margin-bottom: 20px; line-height: 1.5; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      background: rgba(234,244,240,0.7); border: 2px solid rgba(30,122,74,0.15);
+      border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition);
+      font-size: 0.88rem; color: #2d4a3e;
+    }
+    .quiz-opt:hover { border-color: var(--nano-mid); background: rgba(30,122,74,0.15); color: #0d2b1f; }
+    .quiz-opt.selected { border-color: var(--nano-mid); background: rgba(30,122,74,0.2); color: #0d2b1f; }
+    .quiz-opt.correct { border-color: var(--nano-green); background: rgba(0,230,118,0.12); color: var(--nano-green); }
+    .quiz-opt.wrong { border-color: var(--nano-coral); background: rgba(255,110,110,0.12); color: var(--nano-coral); }
+    .opt-letter {
+      font-family: var(--font-display); font-size: 0.7rem; font-weight: 700;
+      color: #1a5c3a; min-width: 22px; text-align: center;
+    }
+    .quiz-feedback {
+      margin-top: 14px; padding: 12px 16px; border-radius: var(--radius-sm);
+      font-size: 0.85rem; display: none;
+    }
+    .quiz-feedback.correct { background: rgba(0,230,118,0.12); border: 1px solid var(--nano-green); color: var(--nano-green); display: block; }
+    .quiz-feedback.wrong { background: rgba(255,110,110,0.12); border: 1px solid var(--nano-coral); color: var(--nano-coral); display: block; }
+    .quiz-nav { display: flex; justify-content: space-between; margin-top: 18px; gap: 10px; }
+    .quiz-score-board {
+      text-align: center; padding: 32px 20px;
+      background: linear-gradient(135deg, rgba(30,122,74,0.1), rgba(46,204,128,0.05));
+      border-radius: var(--radius-md); border: 1px solid var(--nano-glow); display: none;
+    }
+    .score-big { font-family: var(--font-display); font-size: 3.5rem; font-weight: 900; color: var(--nano-gold); }
+    .score-label { color: #2d4a3e; font-size: 0.9rem; margin-bottom: 18px; font-weight: 600; }
+    .score-msg { font-size: 1rem; color: #1a1a1a; margin-bottom: 20px; font-weight: 500; }
+
+    /* =====================================================
+       DRAG & DROP MATCHING ACTIVITY
+       ===================================================== */
+    .match-instructions {
+      font-size: 0.85rem; color: #2d4a3e; margin-bottom: 16px;
+      background: rgba(30,122,74,0.08); padding: 10px 14px;
+      border-radius: var(--radius-sm); border-left: 3px solid var(--nano-mid);
+    }
+    .match-container { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .match-container { grid-template-columns: 1fr; } }
+    .match-col h4 { font-size: 0.78rem; color: #0d2b1f; font-family: var(--font-display); letter-spacing: 0.08em; margin-bottom: 10px; text-transform: uppercase; font-weight: 700; }
+    .match-item {
+      background: rgba(234,244,240,0.95); border: 2px solid rgba(30,122,74,0.25);
+      border-radius: var(--radius-sm); padding: 10px 14px;
+      margin-bottom: 8px; font-size: 0.83rem; color: #1a1a1a;
+      cursor: grab; transition: var(--transition); user-select: none;
+      font-weight: 500;
+    }
+    .match-item:active { cursor: grabbing; }
+    .match-item.dragging { opacity: 0.35; transform: scale(0.97); }
+    .match-item.m-selected {
+      border-color: #c8790a; background: rgba(200,121,10,0.1);
+      box-shadow: 0 0 0 3px rgba(200,121,10,0.2); color: #7a4500;
+    }
+
+    /* Drop zones */
+    .drop-zone {
+      background: rgba(245,240,232,0.85); border: 2px dashed rgba(30,122,74,0.35);
+      border-radius: var(--radius-sm); padding: 10px 14px;
+      margin-bottom: 4px; font-size: 0.83rem; color: #8aab96;
+      min-height: 44px; transition: var(--transition); position: relative;
+      display: flex; align-items: center; cursor: pointer;
+    }
+    .drop-zone .m-drop-label { pointer-events: none; }
+    .drop-zone.m-filled {
+      border-style: solid; border-color: rgba(30,122,74,0.55);
+      background: rgba(234,244,240,0.98); color: #0d2b1f; font-weight: 600;
+    }
+    .drop-zone.active-drop {
+      border-color: #c8790a; background: rgba(200,121,10,0.06);
+      box-shadow: 0 0 0 3px rgba(200,121,10,0.18);
+    }
+    .drop-zone.matched-correct {
+      border-color: #1a8a50 !important; border-style: solid !important;
+      background: rgba(26,138,80,0.1) !important; color: #0d5c30 !important;
+    }
+    .drop-zone.matched-wrong {
+      border-color: #c0392b !important; border-style: solid !important;
+      background: rgba(192,57,43,0.08) !important; color: #7a1a10 !important;
+    }
+
+    /* =====================================================
+       COLLABORATIVE ACTIVITIES
+       ===================================================== */
+    .collab-card {
+      background: linear-gradient(135deg, rgba(107,63,160,0.06), rgba(30,122,74,0.06));
+      border: 1px solid rgba(107,63,160,0.2); border-radius: var(--radius-md);
+      padding: 22px; margin-bottom: 18px;
+    }
+    .collab-card h3 {
+      font-family: var(--font-display); font-size: 0.85rem; color: #6b3fa0;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .collab-card .prompt { font-size: 0.9rem; color: #0d2b1f; margin-bottom: 12px; font-weight: 600; }
+    .collab-card .guiding { font-size: 0.83rem; color: #2d4a3e; }
+    .collab-card .guiding li { margin-bottom: 5px; }
+    .group-tags {
+      display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+    }
+    .group-tag {
+      font-size: 0.72rem; padding: 4px 12px; border-radius: 20px;
+      font-family: var(--font-display); letter-spacing: 0.05em;
+    }
+
+    /* =====================================================
+       OPEN-ENDED TEXTAREA
+       ===================================================== */
+    .reflection-area {
+      width: 100%; min-height: 100px; background: rgba(5,13,26,0.8);
+      border: 1px solid var(--card-border); border-radius: var(--radius-sm);
+      color: var(--text-bright); font-family: var(--font-body); font-size: 0.87rem;
+      padding: 12px 14px; resize: vertical; outline: none; transition: border-color var(--transition);
+      margin-top: 10px;
+    }
+    .reflection-area:focus { border-color: var(--nano-mid); outline: none; box-shadow: 0 0 0 3px rgba(30,122,74,0.12); }
+
+    /* =====================================================
+       BUTTONS
+       ===================================================== */
+    .btn {
+      padding: 10px 22px; border: none; border-radius: var(--radius-sm);
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition); display: inline-flex;
+      align-items: center; gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0d2b1f, #1a5c3a);
+      color: #f5f0e8; box-shadow: 0 2px 12px rgba(13,43,31,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 4px 20px rgba(13,43,31,0.4); transform: translateY(-1px); }
+    .btn-secondary {
+      background: transparent; color: #2d4a3e;
+      border: 1px solid rgba(30,122,74,0.3);
+    }
+    .btn-secondary:hover { border-color: var(--nano-mid); color: var(--nano-mid); }
+    .btn-gold {
+      background: linear-gradient(135deg, #c8790a, #e08c1a);
+      color: #fff; font-weight: 700;
+    }
+    .btn-gold:hover { box-shadow: 0 4px 16px rgba(255,214,0,0.5); transform: translateY(-1px); }
+    .btn-sm { padding: 7px 14px; font-size: 0.8rem; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* =====================================================
+       SUMMARY SECTION
+       ===================================================== */
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-top: 16px;
+    }
+    .summary-point {
+      background: rgba(255,252,245,0.97); border: 1px solid rgba(30,122,74,0.18);
+      border-radius: var(--radius-md); padding: 16px; text-align: center;
+      transition: var(--transition);
+    }
+    .summary-point:hover { border-color: var(--nano-mid); box-shadow: 0 4px 20px rgba(30,122,74,0.15); }
+    .summary-point .sp-icon { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+    .summary-point h4 { font-size: 0.85rem; font-weight: 700; color: #0d2b1f; margin-bottom: 6px; }
+    .summary-point p { font-size: 0.78rem; color: #2d4a3e; }
+
+    /* =====================================================
+       IMPLICATIONS TABLE
+       ===================================================== */
+    .impl-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.83rem; }
+    .impl-table th {
+      background: rgba(13,43,31,0.85); color: #f5f0e8;
+      padding: 10px 12px; text-align: left; font-weight: 700; font-size: 0.8rem;
+      border-bottom: 2px solid #2ecc80;
+    }
+    .impl-table td { padding: 9px 12px; color: #2d4a3e; border-bottom: 1px solid rgba(30,122,74,0.12); }
+    .impl-table tr:hover td { background: rgba(30,122,74,0.06); color: #0d2b1f; }
+    .badge-pos { color: var(--nano-green); font-weight: 700; }
+    .badge-neg { color: var(--nano-coral); font-weight: 700; }
+
+    /* =====================================================
+       RESPONSIVE
+       ===================================================== */
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.6rem; }
+      .school-bar { flex-direction: column; text-align: center; }
+      .school-info { text-align: center; }
+      .creator-card { flex-direction: column; text-align: center; }
+      .card { padding: 16px; }
+      .quiz-nav { flex-direction: column; }
+    }
+
+
+    /* =====================================================
+       INTERACTIVE LINKS
+       ===================================================== */
+    .nano-link {
+      color: #1a5c3a; text-decoration: none;
+      border-bottom: 1px dashed rgba(26,92,58,0.4);
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .nano-link:hover {
+      color: #c8790a; border-bottom-color: #c8790a;
+    }
+    .tile-link { color: #1a5c3a !important; }
+    .tile-link:hover { color: #c8790a !important; }
+    .accordion-header .nano-link {
+      color: inherit; border-bottom-color: rgba(255,255,255,0.25);
+    }
+    .accordion-header:hover .nano-link,
+    .accordion-header.open .nano-link { color: var(--nano-gold); border-bottom-color: var(--nano-gold); }
+
+    /* =====================================================
+       PRINT-FRIENDLY
+       ===================================================== */
+    @media print {
+      #starfield, .particle, .tab-nav { display: none; }
+      .panel { display: block !important; }
+      body { background: white; color: black; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================================================
+     ANIMATED BACKGROUND
+     =================================================== -->
+<div id="starfield"></div>
+
+<!-- Floating atom particles -->
+<div class="particle" style="width:180px;height:180px;background:radial-gradient(circle,rgba(46,204,128,0.3),transparent);top:10%;left:5%;--pd:9s;--dx:40px;--dy:25px;"></div>
+<div class="particle" style="width:260px;height:260px;background:radial-gradient(circle,rgba(107,63,160,0.15),transparent);top:50%;right:2%;--pd:12s;--dx:-30px;--dy:40px;"></div>
+<div class="particle" style="width:140px;height:140px;background:radial-gradient(circle,rgba(200,121,10,0.12),transparent);bottom:15%;left:15%;--pd:7s;--dx:20px;--dy:-30px;"></div>
+
+<div id="app">
+
+  <!-- ===================================================
+       HERO HEADER
+       =================================================== -->
+  <header class="hero" role="banner">
+    <!-- School identity bar -->
+    <div class="school-bar">
+      <div class="school-info">
+        <h4>Don Mariano Marcos Memorial State University</h4>
+        <p>College of Arts and Sciences · Science, Technology and Society</p>
+      </div>
+    </div>
+
+    <div class="lesson-tag">&#x269B; STS · Lesson 12</div>
+    <h1>The Nano World</h1>
+    <p class="hero-sub">BS Psychology &amp; BS Agriculture · Interactive E-Learning Module</p>
+
+    <!-- Scale infographic -->
+    <div class="scale-bar" aria-label="Nanoscale size comparison infographic" role="img">
+      <div class="scale-item">
+        <div class="scale-dot" style="width:54px;height:54px;background:rgba(30,136,229,0.6);border:2px solid var(--nano-sky);" title="Human hair"></div>
+        <div class="scale-label">Human<br>Hair</div>
+        <div class="scale-value">~80,000 nm</div>
+      </div>
+      <div class="scale-line"></div>
+      <div class="scale-item">
+        <div class="scale-dot" style="width:36px;height:36px;background:rgba(124,77,255,0.6);border:2px solid var(--nano-purple);" title="Red blood cell"></div>
+        <div class="scale-label">Red Blood<br>Cell</div>
+        <div class="scale-value">~7,000 nm</div>
+      </div>
+      <div class="scale-line"></div>
+      <div class="scale-item">
+        <div class="scale-dot" style="width:22px;height:22px;background:rgba(0,229,255,0.6);border:2px solid var(--nano-cyan);" title="Bacteria"></div>
+        <div class="scale-label">Bacteria</div>
+        <div class="scale-value">~1,000 nm</div>
+      </div>
+      <div class="scale-line"></div>
+      <div class="scale-item">
+        <div class="scale-dot" style="width:12px;height:12px;background:rgba(255,214,0,0.8);border:2px solid var(--nano-gold);" title="Virus"></div>
+        <div class="scale-label">Virus</div>
+        <div class="scale-value">~100 nm</div>
+      </div>
+      <div class="scale-line"></div>
+      <div class="scale-item">
+        <div class="scale-dot" style="width:6px;height:6px;background:rgba(0,230,118,0.9);border:1px solid var(--nano-green);" title="DNA strand"></div>
+        <div class="scale-label">DNA<br>Strand</div>
+        <div class="scale-value">~2 nm</div>
+      </div>
+      <div class="scale-line"></div>
+      <div class="scale-item">
+        <div class="scale-dot" style="width:3px;height:3px;background:rgba(255,110,110,1);" title="Atom"></div>
+        <div class="scale-label">Atom</div>
+        <div class="scale-value">~0.1 nm</div>
+      </div>
+    </div>
+
+    <!-- Creator card -->
+    <div class="creator-card" role="contentinfo">
+      <!-- Instructor real photo -->
+      <div class="creator-photo" title="Richard G. Cadizal - College Instructor">
+        <img src="data:image/png;base64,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N9D0PPVes/wq+K5tI+JWDFJkOGPkOEZY08c8chea+Na3uc8bWkjZTdu5o7niiR0WDwTqX/TdewspsroTHK128fiaL7L2uG7xeHzY6yfqeiqPBupxax4X0/UYpDI2aBp3Eck0rdaMBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREHnP8RDo4/hzlyyNjLR1Lzw0etd1+Y3iF4fquQ4EkmR1k/Vfoh/F7manieAt2J/KCBx2yGY0efT6L87tdjbFqUzGzCancvAqz3V56J7QB1XdhrkXa6Luyyb7KFtMrbdX9vqV3aADdrgBzjd3XZZomANBI3OP4W/5VUu8IO67pXOkGvKzq7+5U7PKD3J4tWmjCvMSOeAs8vTXj9t60EBu0brrkmlteILa0notS0N297R/a2m/f/K2zHdTar6rh5HpcU6TYxzz9lljb5hZ6LFESQD09bCzg1QA4WFdGM2mRVVck9bWaAjd3v8lGjI28k0s8e7dySQqVotMbloPupsZofdQsay0V2UxlEd1i1iRG89u6zxk2T6KPHG8UatSWRuIvbz2F9UEuOQdCAVZ4waQHevsquONwBrqfVT8YuAAIIAKlnklx8HigOxXcx+YOLqHQro08VSytLdhDvsLUs6zNLQeT9llYSRwKA91hiYOpH3WYOaG8FWVZI3EuALa+6kHloHooLZvKSLNH05WQSG+P2RGklhdw4Cr7LNuDubCi7iBxQNLgSGu/Pek2aZn042T2WN7w3k9l0Lj2F37ro5zje6+qip10OcK616KFMfNyFmefMRZIJ6ELBMxrnNdz5elKtWxiFMw7iavsFBmJ3exHRWTutOFfRQ8lgvofZVrWVXyjykDr2paT4tayOeNpqn8fY8H91u84O2yeL5Wm+LoN/wAugeCOe/lIPH6BW47/ACRnP4vHPEzdrXwPJkieAYrb+F39zbvkHg/mtUwpi2QNeG008Albd4xYz58lt2EkbXE0DXYj39Vp7AxmV13G+bPVe18f08P5E7foh/CnrrdW+GONilzjJh00lziSQeQvXV8wfwN63HLpebpbY9rvxEl/PHTj0X0+uiuQREUAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiIPDP4ws3TsXwLGMvHblZD3FsEJ7kjqPcL88NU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" alt="Richard G. Cadizal" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"/>
+      </div>
+      <div class="creator-info">
+        <strong>Richard G. Cadizal</strong>
+        <span>College Instructor</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================
+       NAVIGATION TABS
+       =================================================== -->
+  <nav class="tab-nav" role="tablist" aria-label="Lesson navigation">
+    <button class="tab-btn active" onclick="showPanel('intro',this)" role="tab" aria-selected="true" aria-controls="panel-intro">
+      <span class="ti">🏠</span> Introduction
+    </button>
+    <button class="tab-btn" onclick="showPanel('history',this)" role="tab" aria-selected="false" aria-controls="panel-history">
+      <span class="ti">📜</span> History
+    </button>
+    <button class="tab-btn" onclick="showPanel('applications',this)" role="tab" aria-selected="false" aria-controls="panel-applications">
+      <span class="ti">🔬</span> Applications
+    </button>
+    <button class="tab-btn" onclick="showPanel('implications',this)" role="tab" aria-selected="false" aria-controls="panel-implications">
+      <span class="ti">⚖️</span> Implications
+    </button>
+    <button class="tab-btn" onclick="showPanel('activity',this)" role="tab" aria-selected="false" aria-controls="panel-activity">
+      <span class="ti">🎯</span> Activities
+    </button>
+    <button class="tab-btn" onclick="showPanel('collab',this)" role="tab" aria-selected="false" aria-controls="panel-collab">
+      <span class="ti">👥</span> Collaborate
+    </button>
+    <button class="tab-btn" onclick="showPanel('summary',this)" role="tab" aria-selected="false" aria-controls="panel-summary">
+      <span class="ti">📋</span> Summary
+    </button>
+  </nav>
+
+  <!-- ===================================================
+       PANEL 1: INTRODUCTION
+       =================================================== -->
+  <section class="panel active" id="panel-intro" role="tabpanel" aria-labelledby="tab-intro">
+
+    <!-- Learning Outcomes -->
+    <div class="card">
+      <h2><span class="icon">🎯</span> Learning Outcomes</h2>
+      <p>By the end of this lesson, you should be able to:</p>
+      <ol class="outcome-list">
+        <li><span class="outcome-num">01</span>Give the <strong>meaning</strong> of nanotechnology</li>
+        <li><span class="outcome-num">02</span><strong>Discuss the development</strong> of nanotechnology and its importance to society</li>
+        <li><span class="outcome-num">03</span><strong>Describe</strong> some devices that use nanotechnology</li>
+        <li><span class="outcome-num">04</span><strong>Explain</strong> the use of nanotechnology in various fields</li>
+        <li><span class="outcome-num">05</span><strong>Analyze</strong> the implications of nanotechnology</li>
+      </ol>
+    </div>
+
+    <!-- What is Nanotechnology -->
+    <div class="card">
+      <h2><span class="icon">⚛️</span> What is Nanotechnology?</h2>
+
+      <!-- Atom diagram SVG -->
+      <div class="infographic-wrap">
+        <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" width="400" height="220" role="img" aria-label="Atom orbital diagram representing nanotechnology">
+          <defs>
+            <radialGradient id="nucleus-g" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffd600"/>
+              <stop offset="100%" stop-color="#ffab00"/>
+            </radialGradient>
+            <filter id="glow-f">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Background -->
+          <rect width="400" height="220" rx="14" fill="rgba(5,13,26,0.0)"/>
+
+          <!-- Orbitals -->
+          <ellipse cx="200" cy="110" rx="170" ry="55" fill="none" stroke="rgba(41,182,246,0.3)" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <ellipse cx="200" cy="110" rx="130" ry="80" fill="none" stroke="rgba(124,77,255,0.3)" stroke-width="1.5" stroke-dasharray="5,4" transform="rotate(60,200,110)"/>
+          <ellipse cx="200" cy="110" rx="130" ry="80" fill="none" stroke="rgba(0,230,118,0.25)" stroke-width="1.5" stroke-dasharray="5,4" transform="rotate(-60,200,110)"/>
+
+          <!-- Nucleus -->
+          <circle cx="200" cy="110" r="22" fill="url(#nucleus-g)" filter="url(#glow-f)"/>
+          <text x="200" y="115" font-family="Arial" font-size="9" fill="#003366" text-anchor="middle" font-weight="bold">NUCLEUS</text>
+
+          <!-- Electrons -->
+          <circle cx="370" cy="110" r="7" fill="#29b6f6" filter="url(#glow-f)">
+            <animateTransform attributeName="transform" type="rotate" from="0 200 110" to="360 200 110" dur="4s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="200" cy="30" r="7" fill="#7c4dff" filter="url(#glow-f)">
+            <animateTransform attributeName="transform" type="rotate" from="0 200 110" to="360 200 110" dur="6s" repeatCount="indefinite" additive="sum"/>
+          </circle>
+          <circle cx="75" cy="68" r="7" fill="#00e676" filter="url(#glow-f)">
+            <animateTransform attributeName="transform" type="rotate" from="0 200 110" to="-360 200 110" dur="5s" repeatCount="indefinite"/>
+          </circle>
+
+          <!-- Label -->
+          <text x="200" y="205" font-family="Arial" font-size="10" fill="#5a8ab0" text-anchor="middle">Manipulating matter at the atomic &amp; molecular scale (1–100 nm)</text>
+        </svg>
+      </div>
+
+      <!-- Definitions accordions -->
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
+          <span>📖 Definition by NNI (2017)</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <p>Nanotechnology refers to the <strong>science, engineering, and technology</strong> conducted at the <strong>nanoscale</strong>, which is about <strong>1 to 100 nanometers</strong>.</p>
+            <p>It involves understanding and controlling matter at dimensions between approximately 1 and 100 nanometers, where unique phenomena enable novel applications.</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
+          <span>📏 What is a Nanometer?</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <p>A <strong>nanometer (nm)</strong> is the unit of length in the metric system equal to <strong>one billionth of a meter</strong> (10⁻⁹ m).</p>
+            <ul>
+              <li>It is roughly the width of <strong>3 to 4 atoms</strong></li>
+              <li>It is about <strong>100,000 times smaller</strong> than the width of a human hair</li>
+              <li>At this scale, materials exhibit unique properties not seen at larger scales</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
+          <span>🔗 Nanotechnology as a Convergence Science</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <p>Nanotechnology is described as a <em>"Scientific and Technological Convergence"</em> — it combines multiple disciplines:</p>
+            <ul>
+              <li><strong>Physics</strong> — quantum effects at nanoscale</li>
+              <li><strong>Chemistry</strong> — molecular engineering and synthesis</li>
+              <li><strong>Biology</strong> — nanomedicine and bioengineering</li>
+              <li><strong>Engineering</strong> — fabrication of nanodevices</li>
+              <li><strong>Computer Science</strong> — nanoelectronics and computing</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Philippine context -->
+    <div class="card">
+      <h2><span class="icon">🇵🇭</span> Nanotechnology in the Philippine Context</h2>
+      <p>The Philippines is actively integrating nanotechnology into research and development. Key areas include:</p>
+      <div class="app-grid">
+        <div class="app-tile">
+          <span class="tile-icon">🌾</span>
+          <h4>Agriculture</h4>
+          <p>Nano-fertilizers and nanosensors for crop monitoring, soil health, and pest control — relevant to Philippine rice and coconut industries.</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">💊</span>
+          <h4>Healthcare</h4>
+          <p>Philippine institutions explore nano-drug delivery for tropical diseases such as dengue, tuberculosis, and malaria.</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">💧</span>
+          <h4>Water Purification</h4>
+          <p>Nanomembranes and nano-filtration address clean water access challenges in rural and island communities.</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">☀️</span>
+          <h4>Renewable Energy</h4>
+          <p>Nano-enhanced solar cells and energy storage for off-grid communities and disaster-resilient power systems.</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================================================
+       PANEL 2: HISTORY
+       =================================================== -->
+  <section class="panel" id="panel-history" role="tabpanel">
+    <div class="section-badge">📜 History & Development</div>
+
+    <div class="card">
+      <h2><span class="icon">🕰️</span> Short History of Nanotechnology</h2>
+      <p>The development of nanotechnology spans from ancient unintentional use to cutting-edge modern applications.</p>
+    </div>
+
+    <!-- Timeline -->
+    <div class="card">
+      <h2><span class="icon">📅</span> Timeline of Key Events</h2>
+      <div class="timeline" role="list">
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">4th Century AD</div>
+          <div class="timeline-title">Ancient and Early Uses</div>
+          <div class="timeline-text">Roman artisans unknowingly used <a href="https://www.sciencedirect.com/topics/engineering/lycurgus-cup" target="_blank" rel="noopener" class="nano-link"><strong>nanoparticles in stained glass</strong></a>, producing striking color effects due to nanoscale gold and silver particles — without understanding the underlying nanoscience.</div>
+        </div>
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot" style="background:var(--nano-purple);box-shadow:0 0 8px var(--nano-purple);"></div>
+          <div class="timeline-year">1959</div>
+          <div class="timeline-title">Feynman's Vision — "There's Plenty of Room at the Bottom"</div>
+          <div class="timeline-text">American physicist <strong>Richard Feynman</strong> delivered his landmark lecture envisioning manipulation of individual atoms and molecules — establishing the conceptual foundation of nanotechnology.</div>
+        </div>
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot" style="background:var(--nano-gold);box-shadow:0 0 8px var(--nano-gold);"></div>
+          <div class="timeline-year">1974</div>
+          <div class="timeline-title">The Word "Nanotechnology" Coined</div>
+          <div class="timeline-text">Japanese scientist <strong>Norio Taniguchi</strong> formally coined the term <em>"nanotechnology"</em> to describe precision machining at the atomic and molecular scale, especially in semiconductor processes.</div>
+        </div>
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot" style="background:var(--nano-green);box-shadow:0 0 8px var(--nano-green);"></div>
+          <div class="timeline-year">1981</div>
+          <div class="timeline-title">Scanning Tunneling Microscope (STM)</div>
+          <div class="timeline-text"><strong>Gerd Binnig and Heinrich Rohrer</strong> at IBM Zurich invented the STM — the first instrument to visualize and manipulate individual atoms. They received the <strong>Nobel Prize in Physics in 1986</strong>.</div>
+        </div>
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot" style="background:var(--nano-amber);box-shadow:0 0 8px var(--nano-amber);"></div>
+          <div class="timeline-year">1985</div>
+          <div class="timeline-title">Discovery of Fullerenes (Buckyballs)</div>
+          <div class="timeline-text"><strong>Kroto, Smalley, and Curl</strong> discovered C₆₀ carbon molecules shaped like soccer balls — revolutionizing understanding of nanoscale carbon structures. Nobel Prize in Chemistry awarded in 1996.</div>
+        </div>
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot" style="background:var(--nano-coral);box-shadow:0 0 8px var(--nano-coral);"></div>
+          <div class="timeline-year">1986</div>
+          <div class="timeline-title">Engines of Creation Published</div>
+          <div class="timeline-text"><strong>K. Eric Drexler</strong> published "Engines of Creation," popularizing molecular assemblers and atom-by-atom construction, bringing nanotechnology into mainstream scientific and public debate.</div>
+        </div>
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot" style="background:var(--nano-cyan);box-shadow:0 0 8px var(--nano-cyan);"></div>
+          <div class="timeline-year">1991</div>
+          <div class="timeline-title"><a href="https://www.azonano.com/article.aspx?ArticleID=4843" target="_blank" rel="noopener" class="nano-link">Carbon Nanotubes Discovered ↗</a></div>
+          <div class="timeline-text"><strong>Sumio Iijima</strong> discovered carbon nanotubes — cylindrical nanostructures with extraordinary strength, electrical, and thermal properties that opened vast application possibilities.</div>
+        </div>
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot" style="background:var(--nano-mid);box-shadow:0 0 8px var(--nano-mid);"></div>
+          <div class="timeline-year">2000</div>
+          <div class="timeline-title">U.S. National Nanotechnology Initiative (NNI)</div>
+          <div class="timeline-text">Establishment of the NNI accelerated <strong>global funding and research</strong>, triggering national nanotechnology programs worldwide — including in the Philippines through DOST.</div>
+        </div>
+
+        <div class="timeline-item" role="listitem">
+          <div class="timeline-dot" style="background:var(--nano-glow);box-shadow:0 0 8px var(--nano-glow);"></div>
+          <div class="timeline-year">2000s–Present</div>
+          <div class="timeline-title">Commercialization and Modern Applications</div>
+          <div class="timeline-text">Nanotechnology entered everyday life — in sunscreens, textiles, electronics, medicines, and agricultural inputs. Ongoing research targets drug delivery, water purification, and energy technologies.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Key pioneers visual grid -->
+    <div class="card">
+      <h2><span class="icon">🧑‍🔬</span> Key Pioneers</h2>
+      <div class="app-grid">
+        <div class="app-tile">
+          <span class="tile-icon">🏅</span>
+          <h4><a href="https://feynman.com/science/nanotechnology/" target="_blank" rel="noopener" class="nano-link tile-link">Richard Feynman ↗</a></h4>
+          <p>Physicist · 1959 · Visionary lecture conceiving atomic manipulation</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">🏅</span>
+          <h4><a href="https://www.sciencedirect.com/topics/engineering/taniguchi" target="_blank" rel="noopener" class="nano-link tile-link">Norio Taniguchi ↗</a></h4>
+          <p>Japanese Engineer · 1974 · Coined the term "nanotechnology"</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">🏅</span>
+          <h4><a href="https://www.thoughtco.com/scanning-tunneling-microscope-4075527" target="_blank" rel="noopener" class="nano-link tile-link">Binnig &amp; Rohrer ↗</a></h4>
+          <p>IBM Scientists · 1981 · Invented the Scanning Tunneling Microscope</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">🏅</span>
+          <h4><a href="https://www.britannica.com/biography/Iijima-Sumio" target="_blank" rel="noopener" class="nano-link tile-link">Sumio Iijima ↗</a></h4>
+          <p>NEC Scientist · 1991 · Discovered Carbon Nanotubes</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================
+       PANEL 3: APPLICATIONS
+       =================================================== -->
+  <section class="panel" id="panel-applications" role="tabpanel">
+    <div class="section-badge">🔬 Applications of Nanotechnology</div>
+
+    <!-- Nanotechnology SVG infographic — nanomedicine -->
+    <div class="card">
+      <h2><span class="icon">💊</span> Medicine &amp; Healthcare</h2>
+
+      <!-- Nanoparticle drug delivery SVG diagram -->
+      <div class="infographic-wrap">
+        <svg viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg" width="500" height="180" role="img" aria-label="Nanoparticle drug delivery diagram">
+          <defs>
+            <radialGradient id="cell-g" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#1565c0" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#0a1f3d" stop-opacity="0.9"/>
+            </radialGradient>
+            <radialGradient id="np-g" cx="40%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#29b6f6"/>
+              <stop offset="100%" stop-color="#0d3b72"/>
+            </radialGradient>
+          </defs>
+          <!-- Bloodstream path -->
+          <path d="M20,90 Q100,40 200,90 Q300,140 400,90 Q450,65 480,90" fill="none" stroke="rgba(255,107,107,0.4)" stroke-width="28" stroke-linecap="round"/>
+          <path d="M20,90 Q100,40 200,90 Q300,140 400,90 Q450,65 480,90" fill="none" stroke="rgba(255,107,107,0.15)" stroke-width="34" stroke-linecap="round"/>
+          <!-- Bloodstream label -->
+          <text x="30" y="78" font-family="Arial" font-size="9" fill="rgba(255,150,150,0.8)">Bloodstream</text>
+
+          <!-- Nanoparticles along path -->
+          <circle cx="60" cy="87" r="9" fill="url(#np-g)" filter="url(#glow-f)">
+            <animate attributeName="cx" values="60;120;200;280;360;420;60" dur="8s" repeatCount="indefinite"/>
+            <animate attributeName="cy" values="87;55;90;130;95;78;87" dur="8s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="160" cy="75" r="7" fill="url(#np-g)" opacity="0.8">
+            <animate attributeName="cx" values="160;240;330;410;480;160" dur="10s" repeatCount="indefinite"/>
+            <animate attributeName="cy" values="75;105;120;85;88;75" dur="10s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="300" cy="118" r="9" fill="url(#np-g)" opacity="0.9">
+            <animate attributeName="cx" values="300;380;450;300" dur="7s" repeatCount="indefinite"/>
+            <animate attributeName="cy" values="118;95;80;118" dur="7s" repeatCount="indefinite"/>
+          </circle>
+
+          <!-- Target cancer cell -->
+          <ellipse cx="430" cy="130" rx="38" ry="30" fill="url(#cell-g)" stroke="rgba(255,110,110,0.6)" stroke-width="2"/>
+          <text x="430" y="125" font-family="Arial" font-size="8" fill="var(--nano-coral)" text-anchor="middle">Cancer</text>
+          <text x="430" y="136" font-family="Arial" font-size="8" fill="var(--nano-coral)" text-anchor="middle">Cell</text>
+          <!-- Targeting arrow -->
+          <path d="M400,100 Q418,115 420,125" fill="none" stroke="var(--nano-gold)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <defs>
+            <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="var(--nano-gold)"/>
+            </marker>
+          </defs>
+
+          <!-- Nano labels -->
+          <text x="250" y="20" font-family="Arial" font-size="10" fill="#a0c4e8" text-anchor="middle" font-weight="bold">Nanoparticle Drug Delivery System</text>
+          <text x="110" y="165" font-family="Arial" font-size="8" fill="#5a8ab0" text-anchor="middle">Nanoparticles carry drugs</text>
+          <text x="110" y="175" font-family="Arial" font-size="8" fill="#5a8ab0" text-anchor="middle">to targeted cells</text>
+        </svg>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🔍 <a href="https://www.youtube.com/watch?v=FS2YZSlCHZU" target="_blank" rel="noopener" class="nano-link">Diagnostics &amp; Imaging ▶ Watch</a></span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Nanotechnology enables highly sensitive diagnostic tools including nanoparticle-based imaging agents for MRI, CT, and PET scans. Nanodevices detect diseases at the molecular level — enabling earlier and more accurate diagnosis of cancer, infectious diseases, and genetic disorders.
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>💉 <a href="https://www.youtube.com/watch?v=SZIBFWmQqBc" target="_blank" rel="noopener" class="nano-link">Drug &amp; Gene Delivery ▶ Watch</a></span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Nanoparticles and nano-liposomes deliver drugs or genes <strong>directly to targeted cells or tissues</strong>, improving treatment efficacy and reducing side effects — especially important in cancer therapy and cardiovascular disease treatment.
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🦴 <a href="https://www.youtube.com/watch?v=pO4N4w5gLdo" target="_blank" rel="noopener" class="nano-link">Regenerative Medicine ▶ Watch</a></span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Nanomaterials are used in bone and neural tissue engineering, dental restorations, and growing complex tissues. The ultimate goal is <strong>organ regeneration</strong> — an area with profound implications for Philippine healthcare where organ transplant waiting lists remain long.
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🧪 <a href="https://www.youtube.com/watch?v=pFf32FDCK4w" target="_blank" rel="noopener" class="nano-link">Lab-on-Chip Devices ▶ Watch</a></span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Nanoscale lab-on-chip devices perform multiple diagnostic and monitoring functions simultaneously, enabling <strong>real-time health monitoring</strong> and personalized medicine — shrinking an entire laboratory onto a chip the size of a fingernail.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Industrial & Environmental Applications -->
+    <div class="card">
+      <h2><span class="icon">🏭</span> Industrial &amp; Environmental Applications</h2>
+      <div class="app-grid">
+        <div class="app-tile">
+          <span class="tile-icon">💻</span>
+          <h4><a href="https://pubmed.ncbi.nlm.nih.gov/33494686/" target="_blank" rel="noopener" class="nano-link tile-link">Electronics ↗</a></h4>
+          <p>Faster, smaller, more energy-efficient transistors and memory chips — enabling the mobile devices you use every day.</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">⚡</span>
+          <h4><a href="https://www.sciencedirect.com/science/article/abs/pii/S1364032114008442" target="_blank" rel="noopener" class="nano-link tile-link">Energy ↗</a></h4>
+          <p>Nano-enhanced solar cells, high-capacity batteries, and fuel cells that support sustainable energy and reduce carbon emissions.</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">🧱</span>
+          <h4><a href="https://www.jbclinpharm.org/articles/nanotechnology-principles-and-applications-for-innovative-materialdevelopment-12308.html" target="_blank" rel="noopener" class="nano-link tile-link">Materials Science ↗</a></h4>
+          <p>Stronger, lighter composites, smart coatings, and self-cleaning textiles that have transformed manufacturing and construction.</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">🌱</span>
+          <h4><a href="https://www.azonano.com/article.aspx?ArticleID=1349" target="_blank" rel="noopener" class="nano-link tile-link">Food &amp; Agriculture ↗</a></h4>
+          <p>Nanosensors detect contaminants, nano-packaging extends shelf life, and controlled-release nano-fertilizers reduce environmental runoff.</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">💧</span>
+          <h4><a href="https://alliancewater.com/nanotechnology-and-water-purification/" target="_blank" rel="noopener" class="nano-link tile-link">Water Purification ↗</a></h4>
+          <p>Nano-membranes and nano-adsorbents remove pollutants, heavy metals, and pathogens from water more effectively than conventional filters.</p>
+        </div>
+        <div class="app-tile">
+          <span class="tile-icon">🛡️</span>
+          <h4><a href="https://www.nanotechconference.org/scientific-sessions/Nanotechnology-Defense-Security" target="_blank" rel="noopener" class="nano-link tile-link">Defense &amp; Security ↗</a></h4>
+          <p>Nano-armor, nanosensors for detecting chemical/biological threats, and nano-enhanced protective equipment for first responders.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nanodevices section -->
+    <div class="card">
+      <h2><span class="icon">🤖</span> Nanodevices You Should Know</h2>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🔭 <a href="https://www.thoughtco.com/scanning-tunneling-microscope-4075527" target="_blank" rel="noopener" class="nano-link">Scanning Tunneling Microscope (STM) ↗</a></span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Invented in 1981, the STM uses quantum tunneling of electrons to image surfaces at the atomic level. It can also be used to <strong>position individual atoms</strong>, making it the fundamental tool of nanotechnology research.
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🧲 <a href="https://www.sciencedirect.com/topics/pharmacology-toxicology-and-pharmaceutical-science/atomic-force-microscopy" target="_blank" rel="noopener" class="nano-link">Atomic Force Microscope (AFM) ↗</a></span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            The AFM uses a tiny cantilever with a sharp tip to scan surfaces, measuring atomic-scale forces. It can operate in various environments and is widely used in <strong>biological imaging and nanofabrication</strong>.
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>⚙️ <a href="https://www.sciencedirect.com/topics/nursing-and-health-professions/nanoelectromechanical-system" target="_blank" rel="noopener" class="nano-link">Nano-electromechanical Systems (NEMS) ↗</a></span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            NEMS are devices that integrate electrical and mechanical components at nanoscale dimensions. They are used as ultra-sensitive <strong>mass sensors, force sensors, and biodetectors</strong> — able to detect single molecules or even single atoms.
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>💊 <a href="https://www.frontiersin.org/journals/robotics-and-ai/articles/10.3389/frobt.2025.1639445/full" target="_blank" rel="noopener" class="nano-link">Nano-robots (Nanobots) ↗</a></span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Theoretical and experimental nanoscale robots designed to navigate the human bloodstream, <strong>detect and destroy cancer cells</strong>, deliver medications with pinpoint accuracy, and perform microsurgery. Still largely experimental but advancing rapidly.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================================================
+       PANEL 4: IMPLICATIONS
+       =================================================== -->
+  <section class="panel" id="panel-implications" role="tabpanel">
+    <div class="section-badge">⚖️ Implications of Nanotechnology</div>
+
+    <div class="card">
+      <h2><span class="icon">📊</span> Impacts Across Key Sectors</h2>
+      <div style="overflow-x:auto;">
+        <table class="impl-table" role="table" aria-label="Nanotechnology implications table">
+          <thead>
+            <tr>
+              <th>Sector</th>
+              <th>Positive Implications</th>
+              <th>Concerns / Risks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Health</strong></td>
+              <td><span class="badge-pos">✔</span> Targeted drug delivery, early cancer detection, regenerative medicine</td>
+              <td><span class="badge-neg">⚠</span> Unknown toxicity of nanoparticles in the body, long-term health risks</td>
+            </tr>
+            <tr>
+              <td><strong>Environment</strong></td>
+              <td><span class="badge-pos">✔</span> Cleaner energy, water purification, reduced agricultural chemical use</td>
+              <td><span class="badge-neg">⚠</span> Nanoparticle contamination of water/soil; effects on ecosystems unknown</td>
+            </tr>
+            <tr>
+              <td><strong>Economy</strong></td>
+              <td><span class="badge-pos">✔</span> New industries, improved productivity, economic growth potential</td>
+              <td><span class="badge-neg">⚠</span> Risk of widening the gap between developed and developing nations</td>
+            </tr>
+            <tr>
+              <td><strong>Privacy &amp; Security</strong></td>
+              <td><span class="badge-pos">✔</span> Nanosensors for safety monitoring, enhanced security systems</td>
+              <td><span class="badge-neg">⚠</span> Nano-scale surveillance devices could threaten privacy rights</td>
+            </tr>
+            <tr>
+              <td><strong>Ethics</strong></td>
+              <td><span class="badge-pos">✔</span> Life-saving breakthroughs, enhanced human capabilities</td>
+              <td><span class="badge-neg">⚠</span> Human enhancement debates, nano-weapon risks, equitable access</td>
+            </tr>
+            <tr>
+              <td><strong>Agriculture (PH)</strong></td>
+              <td><span class="badge-pos">✔</span> Nano-fertilizers improve yield; nanosensors detect plant disease early</td>
+              <td><span class="badge-neg">⚠</span> Smallholder farmers may lack access; regulatory frameworks needed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">⚖️</span> Ethical &amp; Social Considerations</h2>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🌐 The Equity Gap</span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <p>Advanced nanotechnology may only be accessible to wealthy nations and individuals, creating or deepening inequalities. The Philippines and other developing nations face challenges in accessing nanotechnology benefits while managing associated risks.</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🧬 Human Enhancement Ethics</span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <p>The potential to enhance human cognition, strength, or senses through nanotechnology raises profound questions about what it means to be human, equality in enhancement access, and the role of government in regulating such technologies.</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🔐 Privacy and Surveillance</span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <p>Nanoscale sensors and cameras could enable unprecedented surveillance by governments or corporations. The Philippine Data Privacy Act (RA 10173) provides a framework, but nano-surveillance may outpace legal protections.</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🌿 Environmental Nanotoxicology</span><span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <p>Engineered nanoparticles released into the environment may accumulate in organisms (bioaccumulation) and food chains (biomagnification). Their nano-scale behavior differs from bulk materials — current environmental regulations may be insufficient to address this.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Philippine regulatory context -->
+    <div class="card">
+      <h2><span class="icon">🇵🇭</span> Philippine Regulatory Landscape</h2>
+      <p>The Philippine government through <strong>DOST (Department of Science and Technology)</strong> and <strong>PNRI</strong> oversees nanotechnology research. Key considerations:</p>
+      <ul style="margin-top:10px;">
+        <li style="margin-bottom:8px;font-size:0.87rem;color:var(--text-soft);">The Philippine Nanotechnology Research and Development Program promotes beneficial applications</li>
+        <li style="margin-bottom:8px;font-size:0.87rem;color:var(--text-soft);">FDA Philippines regulates nano-products in food, cosmetics, and medicine</li>
+        <li style="margin-bottom:8px;font-size:0.87rem;color:var(--text-soft);">The Clean Air Act (RA 8749) and Clean Water Act (RA 9275) provide baseline environmental protection</li>
+        <li style="margin-bottom:8px;font-size:0.87rem;color:var(--text-soft);">Specific nanotechnology legislation remains in early developmental stages</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================================================
+       PANEL 5: ACTIVITIES (QUIZ + MATCHING)
+       =================================================== -->
+  <section class="panel" id="panel-activity" role="tabpanel">
+    <div class="section-badge">🎯 Activities</div>
+
+    <!-- QUIZ -->
+    <div class="card">
+      <h2><span class="icon">❓</span> Knowledge Check Quiz</h2>
+      <p style="font-size:0.85rem;color:var(--text-soft);margin-bottom:16px;">Test your understanding of Lesson 12. Select the best answer for each question.</p>
+
+      <!-- Progress dots -->
+      <div class="quiz-progress" id="quizProgress" role="progressbar" aria-label="Quiz progress"></div>
+
+      <!-- Quiz container -->
+      <div class="quiz-card" id="quizContainer">
+        <div class="quiz-num" id="quizNum">QUESTION 1 OF 8</div>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div class="quiz-nav">
+          <button class="btn btn-secondary btn-sm" id="btnPrev" onclick="prevQuestion()" disabled>← Previous</button>
+          <button class="btn btn-primary btn-sm" id="btnNext" onclick="nextQuestion()" disabled>Next →</button>
+          <button class="btn btn-gold btn-sm" id="btnSubmit" onclick="submitQuiz()" style="display:none;">Submit Quiz</button>
+        </div>
+      </div>
+
+      <!-- Score board -->
+      <div class="quiz-score-board" id="quizScoreBoard">
+        <div class="score-big" id="scoreBig"></div>
+        <div class="score-label" id="scoreLabel"></div>
+        <div class="score-msg" id="scoreMsg"></div>
+        <button class="btn btn-primary" onclick="resetQuiz()">🔄 Try Again</button>
+      </div>
+    </div>
+
+    <!-- DRAG & DROP MATCHING -->
+    <div class="card">
+      <h2><span class="icon">🔗</span> Matching Activity: Nano Terms &amp; Definitions</h2>
+      <div class="match-instructions">
+        <strong>Instructions:</strong> Drag each term from the left column and drop it onto its correct definition on the right. Works on both desktop (drag-and-drop) and mobile (tap to select, tap target to place).
+      </div>
+
+      <div class="match-container">
+        <div class="match-col">
+          <h4>🏷️ Terms</h4>
+          <div id="matchTerms"></div>
+        </div>
+        <div class="match-col">
+          <h4>📋 Definitions</h4>
+          <div id="matchDefs"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="checkMatching()">✅ Check Answers</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetMatching()">🔄 Reset</button>
+      </div>
+      <div id="matchResult" style="margin-top:12px;font-size:0.85rem;display:none;padding:12px;border-radius:8px;"></div>
+    </div>
+
+  </section>
+
+  <!-- ===================================================
+       PANEL 6: COLLABORATIVE ACTIVITIES
+       =================================================== -->
+  <section class="panel" id="panel-collab" role="tabpanel">
+    <div class="section-badge">👥 Collaborative Learning</div>
+
+    <div class="card">
+      <h2><span class="icon">🤝</span> Group Activities &amp; Discussion Prompts</h2>
+      <p style="font-size:0.85rem;color:var(--text-soft);margin-bottom:6px;">Work with your classmates to explore nanotechnology's implications. Your instructor will assign groups and discussion modes.</p>
+    </div>
+
+    <!-- Activity 1 -->
+    <div class="collab-card">
+      <h3>👥 Group Activity 1 — Case Study Discussion</h3>
+      <div class="prompt">🌾 "Nanotechnology and Philippine Agriculture: A Double-Edged Sword?"</div>
+      <div class="group-tags">
+        <span class="group-tag" style="background:rgba(0,230,118,0.15);color:var(--nano-green);border:1px solid var(--nano-green);">Group Size: 4–5</span>
+        <span class="group-tag" style="background:rgba(41,182,246,0.15);color:var(--nano-sky);border:1px solid var(--nano-sky);">Duration: 20 mins</span>
+        <span class="group-tag" style="background:rgba(255,214,0,0.15);color:var(--nano-gold);border:1px solid var(--nano-gold);">Report back: 5 mins</span>
+      </div>
+      <ul class="guiding" style="margin-top:14px;">
+        <li>How can nano-fertilizers help Filipino rice farmers while protecting the environment?</li>
+        <li>What risks should the government communicate to smallholder farmers?</li>
+        <li>Should the Philippines adopt nanotechnology in agriculture now, or wait for more research?</li>
+        <li>How do the principles of the Philippine Agricultural Development and Modernization Act apply?</li>
+      </ul>
+      <textarea class="reflection-area" placeholder="Write your group's key insights and conclusions here..." aria-label="Group activity 1 response"></textarea>
+    </div>
+
+    <!-- Activity 2 -->
+    <div class="collab-card">
+      <h3>🧠 Group Activity 2 — Ethics Debate</h3>
+      <div class="prompt">💉 "Should nanotechnology be used for human cognitive enhancement?"</div>
+      <div class="group-tags">
+        <span class="group-tag" style="background:rgba(124,77,255,0.15);color:var(--nano-purple);border:1px solid var(--nano-purple);">Group Size: 6 (2 teams)</span>
+        <span class="group-tag" style="background:rgba(41,182,246,0.15);color:var(--nano-sky);border:1px solid var(--nano-sky);">Duration: 25 mins</span>
+      </div>
+      <ul class="guiding" style="margin-top:14px;">
+        <li><strong>Team A (Pro):</strong> Argue FOR cognitive enhancement using nanotechnology — consider benefits for students, professionals, and persons with disabilities</li>
+        <li><strong>Team B (Con):</strong> Argue AGAINST — consider equity, "playing God," unintended consequences, and access inequality</li>
+        <li>Both teams: Ground arguments in Philippine cultural values (pakikipagkapwa, bayanihan, malasakit)</li>
+        <li>Moderator: Summarize points of agreement and continued disagreement</li>
+      </ul>
+      <textarea class="reflection-area" placeholder="Team debate notes and conclusions..." aria-label="Group activity 2 response"></textarea>
+    </div>
+
+    <!-- Activity 3 -->
+    <div class="collab-card">
+      <h3>🔍 Group Activity 3 — Research &amp; Present</h3>
+      <div class="prompt">🏫 "Design a Nanotechnology Application for Your Community"</div>
+      <div class="group-tags">
+        <span class="group-tag" style="background:rgba(255,171,0,0.15);color:var(--nano-amber);border:1px solid var(--nano-amber);">Group Size: 3–4</span>
+        <span class="group-tag" style="background:rgba(41,182,246,0.15);color:var(--nano-sky);border:1px solid var(--nano-sky);">Duration: 30 mins + presentation</span>
+      </div>
+      <ul class="guiding" style="margin-top:14px;">
+        <li>Identify a local community problem (e.g., water contamination in Ilocos, crop disease in La Union, dengue in Metro Manila)</li>
+        <li>Propose a nanotechnology-based solution with specific mention of the nano-approach (e.g., nano-filters, nano-sensors)</li>
+        <li>Consider feasibility, cost, ethics, and environmental impact</li>
+        <li>Present a 3-minute "pitch" to the class as if presenting to DOST for funding</li>
+      </ul>
+      <textarea class="reflection-area" placeholder="Your group's proposal and presentation notes..." aria-label="Group activity 3 response"></textarea>
+    </div>
+
+    <!-- Open-ended individual reflection -->
+    <div class="card">
+      <h2><span class="icon">✍️</span> Individual Reflection</h2>
+      <p style="font-size:0.88rem;color:var(--text-soft);margin-bottom:12px;">
+        Answer the following open-ended questions in 3–5 sentences each. There are no wrong answers — think critically and ground your responses in what you have learned.
+      </p>
+      <div style="margin-bottom:16px;">
+        <p style="font-weight:600;color:var(--text-bright);font-size:0.9rem;margin-bottom:6px;">1. In what way do you think nanotechnology will most impact your future career in Psychology or Agriculture?</p>
+        <textarea class="reflection-area" style="min-height:80px;" placeholder="Your reflection here..." aria-label="Reflection question 1"></textarea>
+      </div>
+      <div style="margin-bottom:16px;">
+        <p style="font-weight:600;color:var(--text-bright);font-size:0.9rem;margin-bottom:6px;">2. What ethical responsibility do scientists and governments have in regulating nanotechnology?</p>
+        <textarea class="reflection-area" style="min-height:80px;" placeholder="Your reflection here..." aria-label="Reflection question 2"></textarea>
+      </div>
+      <div>
+        <p style="font-weight:600;color:var(--text-bright);font-size:0.9rem;margin-bottom:6px;">3. If you could design a nanodevice to solve one problem in the Philippines, what would it be and why?</p>
+        <textarea class="reflection-area" style="min-height:80px;" placeholder="Your reflection here..." aria-label="Reflection question 3"></textarea>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-gold" onclick="alert('Reflection saved! Share with your instructor or submit via your course portal.')">💾 Save Reflections</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================================================
+       PANEL 7: SUMMARY
+       =================================================== -->
+  <section class="panel" id="panel-summary" role="tabpanel">
+    <div class="section-badge">📋 Lesson Summary</div>
+
+    <div class="card">
+      <h2><span class="icon">🌟</span> Key Takeaways — Lesson 12: The Nano World</h2>
+      <div class="summary-grid">
+        <div class="summary-point">
+          <span class="sp-icon">⚛️</span>
+          <h4>What is Nanotechnology?</h4>
+          <p>Science, engineering, and technology at 1–100 nm scale, where unique quantum properties emerge and enable novel applications.</p>
+        </div>
+        <div class="summary-point">
+          <span class="sp-icon">📜</span>
+          <h4>Historical Development</h4>
+          <p>From Feynman (1959) to Taniguchi (1974), STM (1981), carbon nanotubes (1991), and today's commercial applications.</p>
+        </div>
+        <div class="summary-point">
+          <span class="sp-icon">💊</span>
+          <h4>Medical Applications</h4>
+          <p>Drug delivery, diagnostics, regenerative medicine, lab-on-chip — transforming healthcare from treatment to prevention.</p>
+        </div>
+        <div class="summary-point">
+          <span class="sp-icon">🌱</span>
+          <h4>Agricultural Uses</h4>
+          <p>Nano-fertilizers, nanosensors, controlled-release pesticides — improving food security while reducing environmental impact.</p>
+        </div>
+        <div class="summary-point">
+          <span class="sp-icon">⚖️</span>
+          <h4>Ethical Implications</h4>
+          <p>Equity gaps, privacy threats, environmental risks, and human enhancement debates require careful societal navigation.</p>
+        </div>
+        <div class="summary-point">
+          <span class="sp-icon">🇵🇭</span>
+          <h4>Philippine Relevance</h4>
+          <p>DOST leads national nanotechnology development addressing local challenges in health, agriculture, water, and energy.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learning outcomes checklist -->
+    <div class="card">
+      <h2><span class="icon">✅</span> Did I Achieve the Learning Outcomes?</h2>
+      <p style="font-size:0.85rem;color:var(--text-soft);margin-bottom:14px;">Check each outcome you feel confident about:</p>
+      <div id="outcomeChecklist"></div>
+    </div>
+
+    <!-- Further learning -->
+    <div class="card">
+      <h2><span class="icon">📚</span> Further Learning Resources</h2>
+      <ul>
+        <li style="margin-bottom:8px;font-size:0.85rem;color:var(--text-soft);">🔗 <strong>National Nanotechnology Initiative (NNI)</strong> — nano.gov — comprehensive nanotechnology resource portal</li>
+        <li style="margin-bottom:8px;font-size:0.85rem;color:var(--text-soft);">🔗 <strong>DOST Philippines</strong> — dost.gov.ph — Philippine R&amp;D in nanotechnology and emerging technologies</li>
+        <li style="margin-bottom:8px;font-size:0.85rem;color:var(--text-soft);">📄 Feynman, R. (1959). "There's Plenty of Room at the Bottom." — foundational lecture transcript</li>
+        <li style="margin-bottom:8px;font-size:0.85rem;color:var(--text-soft);">📄 Drexler, K.E. (1986). <em>Engines of Creation</em> — seminal nanotechnology text, freely available online</li>
+        <li style="margin-bottom:8px;font-size:0.85rem;color:var(--text-soft);">🎬 TED Talk: "Nano: The Invisible Revolution" — accessible overview for non-specialists</li>
+        <li style="font-size:0.85rem;color:var(--text-soft);">📱 PhET Interactive Simulations (phet.colorado.edu) — quantum mechanics and atomic-scale simulations</li>
+      </ul>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align:center;padding:24px 0 12px;border-top:1px solid var(--card-border);margin-top:24px;">
+      <p style="font-family:var(--font-display);font-size:0.65rem;color:#0d2b1f;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;font-weight:700;">Don Mariano Marcos Memorial State University</p>
+      <p style="font-size:0.75rem;color:var(--text-dim);">Science, Technology and Society · Lesson 12: The Nano World</p>
+      <p style="font-size:0.72rem;color:var(--text-dim);margin-top:4px;">Created by <strong style="color:var(--text-soft);">Richard G. Cadizal</strong> · College Instructor</p>
+    </div>
+  </section>
+
+</div><!-- /#app -->
+
+<!-- ===================================================
+     JAVASCRIPT
+     =================================================== -->
+<script>
+/* =====================================================
+   STARFIELD GENERATOR
+   ===================================================== */
+(function() {
+  const sf = document.getElementById('starfield');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --dur:${(Math.random()*4+2).toFixed(1)}s;
+      animation-delay:${(Math.random()*4).toFixed(1)}s;
+      opacity:${Math.random()*0.6+0.1};
+    `;
+    sf.appendChild(s);
+  }
+})();
+
+/* =====================================================
+   TAB NAVIGATION
+   ===================================================== */
+function showPanel(id, btn) {
+  // Hide all panels
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  // Deactivate all tabs
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-selected','false');
+  });
+  // Show selected panel
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected','true');
+  // Smooth scroll to top of app
+  document.getElementById('app').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* =====================================================
+   ACCORDION
+   ===================================================== */
+function toggleAccordion(header) {
+  const body = header.nextElementSibling;
+  const isOpen = header.classList.contains('open');
+  // Close all in same parent card
+  const card = header.closest('.card, .accordion');
+  if (card) {
+    card.querySelectorAll('.accordion-header.open').forEach(h => {
+      h.classList.remove('open');
+      h.nextElementSibling.classList.remove('open');
+      h.setAttribute('aria-expanded','false');
+    });
+  }
+  if (!isOpen) {
+    header.classList.add('open');
+    body.classList.add('open');
+    header.setAttribute('aria-expanded','true');
+  }
+}
+
+/* =====================================================
+   QUIZ DATA & LOGIC
+   ===================================================== */
+const quizData = [
+  {
+    q: "Who coined the term 'nanotechnology' in 1974?",
+    opts: ["Richard Feynman","Norio Taniguchi","Sumio Iijima","K. Eric Drexler"],
+    ans: 1,
+    fb: "Norio Taniguchi, a Japanese scientist, coined the term 'nanotechnology' in 1974 to describe precision work at the atomic and molecular scale."
+  },
+  {
+    q: "What is the approximate size range of the nanoscale?",
+    opts: ["1–100 micrometers","1–100 millimeters","1–100 nanometers","1–100 picometers"],
+    ans: 2,
+    fb: "Nanotechnology operates at 1–100 nanometers (nm) — a nanometer is one billionth of a meter, roughly 3–4 atoms wide."
+  },
+  {
+    q: "Richard Feynman's famous 1959 lecture that inspired nanotechnology was titled:",
+    opts: ['"Engines of Creation"','"The Invisible Revolution"','"There\'s Plenty of Room at the Bottom"','"The Nano Manifesto"'],
+    ans: 2,
+    fb: "Feynman's 1959 lecture 'There's Plenty of Room at the Bottom' envisioned manipulating individual atoms, laying the conceptual groundwork for nanotechnology."
+  },
+  {
+    q: "Which nanotechnology application is most relevant to BS Agriculture students?",
+    opts: ["Carbon nanotube transistors","Nano-fertilizers and nanosensors for crop monitoring","Quantum dot displays","Carbon buckyballs for data storage"],
+    ans: 1,
+    fb: "Nano-fertilizers provide controlled nutrient release, and nanosensors can detect plant diseases, soil contaminants, and moisture levels — directly benefiting agricultural practice."
+  },
+  {
+    q: "The Scanning Tunneling Microscope (STM) was invented by Binnig and Rohrer at which company?",
+    opts: ["MIT","NASA","IBM Zurich","CERN"],
+    ans: 2,
+    fb: "Gerd Binnig and Heinrich Rohrer invented the STM at IBM Zurich in 1981, earning them the Nobel Prize in Physics in 1986."
+  },
+  {
+    q: "In nanotechnology-based drug delivery, nanoparticles are used to:",
+    opts: ["Replace traditional surgery entirely","Deliver drugs directly to targeted cells, reducing side effects","Manufacture synthetic DNA outside the body","Replace the immune system"],
+    ans: 1,
+    fb: "Nanoparticle drug delivery systems carry drugs directly to diseased cells (e.g., cancer cells), minimizing damage to healthy tissue and reducing side effects."
+  },
+  {
+    q: "Which of the following is a CONCERN or risk associated with nanotechnology?",
+    opts: ["Improved solar cell efficiency","Nano-enhanced water purification","Unknown toxicity of nanoparticles in the environment","Smaller electronic devices"],
+    ans: 2,
+    fb: "The environmental and health effects of engineered nanoparticles are not fully understood. They may accumulate in organisms and ecosystems in unpredictable ways."
+  },
+  {
+    q: "Carbon nanotubes were discovered in 1991 by:",
+    opts: ["Richard Feynman","K. Eric Drexler","Sumio Iijima","Norio Taniguchi"],
+    ans: 2,
+    fb: "Sumio Iijima discovered carbon nanotubes in 1991. These cylindrical nanostructures have exceptional strength, electrical conductivity, and thermal properties."
+  }
+];
+
+let currentQ = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let answered = new Array(quizData.length).fill(false);
+
+function initQuiz() {
+  // Build progress dots
+  const prog = document.getElementById('quizProgress');
+  prog.innerHTML = '';
+  quizData.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'qp-dot' + (i === 0 ? ' current' : '');
+    dot.id = 'qpdot-' + i;
+    prog.appendChild(dot);
+  });
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizData[currentQ];
+  document.getElementById('quizNum').textContent = `QUESTION ${currentQ+1} OF ${quizData.length}`;
+  document.getElementById('quizQuestion').textContent = q.q;
+
+  const optsCon = document.getElementById('quizOptions');
+  optsCon.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-opt';
+    div.setAttribute('role','radio');
+    div.setAttribute('tabindex','0');
+    div.setAttribute('aria-label', letters[i] + ': ' + opt);
+    if (userAnswers[currentQ] === i) div.classList.add('selected');
+    if (answered[currentQ]) {
+      if (i === q.ans) div.classList.add('correct');
+      else if (userAnswers[currentQ] === i) div.classList.add('wrong');
+      div.style.pointerEvents = 'none';
+    }
+    div.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    if (!answered[currentQ]) {
+      div.onclick = () => selectAnswer(i);
+      div.onkeydown = (e) => { if(e.key==='Enter'||e.key===' ') selectAnswer(i); };
+    }
+    optsCon.appendChild(div);
+  });
+
+  // Feedback
+  const fb = document.getElementById('quizFeedback');
+  fb.className = 'quiz-feedback';
+  if (answered[currentQ]) {
+    fb.classList.add(userAnswers[currentQ] === q.ans ? 'correct' : 'wrong');
+    fb.textContent = (userAnswers[currentQ] === q.ans ? '✅ Correct! ' : '❌ Incorrect. ') + q.fb;
+  }
+
+  // Nav buttons
+  document.getElementById('btnPrev').disabled = currentQ === 0;
+  document.getElementById('btnNext').disabled = !answered[currentQ] || currentQ === quizData.length - 1;
+  document.getElementById('btnSubmit').style.display = (currentQ === quizData.length - 1 && answered[currentQ]) ? 'inline-flex' : 'none';
+  document.getElementById('btnNext').style.display = currentQ === quizData.length - 1 ? 'none' : 'inline-flex';
+
+  // Update dots
+  quizData.forEach((_, i) => {
+    const dot = document.getElementById('qpdot-' + i);
+    dot.className = 'qp-dot';
+    if (i === currentQ) dot.classList.add('current');
+    else if (answered[i]) {
+      dot.classList.add(userAnswers[i] === quizData[i].ans ? 'answered' : 'wrong');
+    }
+  });
+}
+
+function selectAnswer(idx) {
+  if (answered[currentQ]) return;
+  userAnswers[currentQ] = idx;
+  answered[currentQ] = true;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  if (currentQ < quizData.length - 1) { currentQ++; renderQuestion(); }
+}
+function prevQuestion() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function submitQuiz() {
+  const correct = userAnswers.filter((a,i) => a === quizData[i].ans).length;
+  const pct = Math.round(correct / quizData.length * 100);
+  document.getElementById('quizContainer').style.display = 'none';
+  const sb = document.getElementById('quizScoreBoard');
+  sb.style.display = 'block';
+  document.getElementById('scoreBig').textContent = correct + '/' + quizData.length;
+  document.getElementById('scoreLabel').textContent = pct + '% — ' + (pct >= 75 ? 'PASSED' : 'NEEDS REVIEW');
+  let msg = '';
+  if (pct === 100) msg = '🏆 Perfect score! You have mastered the Nano World!';
+  else if (pct >= 75) msg = '🎉 Great job! You have a solid understanding of nanotechnology.';
+  else if (pct >= 50) msg = '📖 Good effort! Review the sections you found challenging.';
+  else msg = '💪 Keep studying! Revisit the Introduction and Applications panels.';
+  document.getElementById('scoreMsg').textContent = msg;
+}
+
+function resetQuiz() {
+  currentQ = 0;
+  userAnswers = new Array(quizData.length).fill(null);
+  answered = new Array(quizData.length).fill(false);
+  document.getElementById('quizContainer').style.display = 'block';
+  document.getElementById('quizScoreBoard').style.display = 'none';
+  initQuiz();
+}
+
+/* =====================================================
+   MATCHING ACTIVITY — FULLY REBUILT
+   Works on desktop (drag-and-drop) AND mobile (tap-to-select + tap-to-place)
+   Terms can be swapped, returned, and re-placed freely before checking.
+   ===================================================== */
+const matchPairs = [
+  { term: "Nanometer (nm)",               def: "One billionth of a meter; the unit used to measure the nanoscale" },
+  { term: "Richard Feynman",              def: "Physicist who delivered the 1959 visionary lecture inspiring nanotechnology" },
+  { term: "Scanning Tunneling Microscope",def: "Instrument that allows visualization and manipulation of individual atoms" },
+  { term: "Carbon Nanotubes",             def: "Cylindrical nanoscale carbon structures discovered by Sumio Iijima in 1991" },
+  { term: "Nano-liposomes",               def: "Nanoscale lipid vesicles used to deliver drugs directly to target cells" },
+  { term: "Lab-on-Chip",                  def: "Nanoscale device performing multiple diagnostic functions on a tiny platform" },
+];
+
+/* State */
+let mSelected    = null;   // currently tapped term element (mobile)
+let mDraggedTerm = null;   // term string being dragged (desktop)
+let mChecked     = false;  // whether answers have been revealed
+
+/* ── helpers ── */
+function mShuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function mSelectTerm(el) {
+  /* deselect previous */
+  if (mSelected) mSelected.classList.remove('m-selected');
+  if (mSelected === el) { mSelected = null; return; }
+  mSelected = el;
+  el.classList.add('m-selected');
+}
+
+function mPlaceOnDrop(dropEl, termStr) {
+  if (mChecked) return;                       // locked after check
+
+  /* if this term was already placed somewhere else, free that slot */
+  document.querySelectorAll('.m-drop').forEach(d => {
+    if (d.dataset.placed === termStr) {
+      d.dataset.placed = '';
+      d.querySelector('.m-drop-label').textContent = 'Drop here';
+      d.classList.remove('m-filled', 'matched-correct', 'matched-wrong');
+    }
+  });
+
+  /* if this slot already had a different term, return it to the pool */
+  const prev = dropEl.dataset.placed;
+  if (prev) {
+    const srcEl = document.querySelector(`.match-item[data-term="${CSS.escape(prev)}"]`);
+    if (srcEl) { srcEl.style.opacity = '1'; srcEl.draggable = true; }
+  }
+
+  /* place the new term */
+  dropEl.dataset.placed = termStr;
+  dropEl.querySelector('.m-drop-label').textContent = termStr;
+  dropEl.classList.add('m-filled');
+  dropEl.classList.remove('matched-correct', 'matched-wrong');
+
+  /* dim the term chip in left column */
+  const srcEl = document.querySelector(`.match-item[data-term="${CSS.escape(termStr)}"]`);
+  if (srcEl) { srcEl.style.opacity = '0.4'; srcEl.draggable = false; }
+}
+
+function mReturnTerm(termStr) {
+  /* called when a filled drop-zone is clicked without a term selected */
+  const srcEl = document.querySelector(`.match-item[data-term="${CSS.escape(termStr)}"]`);
+  if (srcEl) { srcEl.style.opacity = '1'; srcEl.draggable = true; }
+}
+
+/* ── build DOM ── */
+function initMatching() {
+  mChecked  = false;
+  mSelected = null;
+  mDraggedTerm = null;
+
+  const termsDiv = document.getElementById('matchTerms');
+  const defsDiv  = document.getElementById('matchDefs');
+  termsDiv.innerHTML = '';
+  defsDiv.innerHTML  = '';
+
+  const shuffledTerms = mShuffle(matchPairs);
+  const shuffledDefs  = mShuffle(matchPairs);
+
+  /* LEFT: draggable / tappable term chips */
+  shuffledTerms.forEach(pair => {
+    const el = document.createElement('div');
+    el.className   = 'match-item';
+    el.textContent = pair.term;
+    el.dataset.term = pair.term;
+    el.draggable   = true;
+    el.tabIndex    = 0;
+
+    /* DESKTOP drag start */
+    el.addEventListener('dragstart', e => {
+      mDraggedTerm = pair.term;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', pair.term);
+      setTimeout(() => el.classList.add('dragging'), 0);
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      mDraggedTerm = null;
+    });
+
+    /* MOBILE / keyboard tap */
+    el.addEventListener('click', () => {
+      if (mChecked) return;
+      mSelectTerm(el);
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+    });
+
+    termsDiv.appendChild(el);
+  });
+
+  /* RIGHT: definition rows with drop zones */
+  shuffledDefs.forEach(pair => {
+    const row = document.createElement('div');
+    row.style.cssText = 'margin-bottom:10px;';
+
+    /* definition text */
+    const defText = document.createElement('div');
+    defText.style.cssText = 'font-size:0.8rem;color:#2d4a3e;margin-bottom:4px;line-height:1.45;font-weight:500;';
+    defText.textContent = pair.def;
+    row.appendChild(defText);
+
+    /* drop zone */
+    const drop = document.createElement('div');
+    drop.className = 'drop-zone m-drop';
+    drop.dataset.defTerm = pair.term;
+    drop.dataset.placed  = '';
+    drop.tabIndex = 0;
+
+    const lbl = document.createElement('span');
+    lbl.className = 'm-drop-label';
+    lbl.textContent = 'Drop here';
+    drop.appendChild(lbl);
+
+    /* DESKTOP dragover / drop */
+    drop.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      drop.classList.add('active-drop');
+    });
+    drop.addEventListener('dragleave', e => {
+      if (!drop.contains(e.relatedTarget)) drop.classList.remove('active-drop');
+    });
+    drop.addEventListener('drop', e => {
+      e.preventDefault();
+      drop.classList.remove('active-drop');
+      const term = e.dataTransfer.getData('text/plain') || mDraggedTerm;
+      if (term) mPlaceOnDrop(drop, term);
+    });
+
+    /* MOBILE / keyboard tap on drop zone */
+    drop.addEventListener('click', () => {
+      if (mChecked) return;
+      if (mSelected) {
+        /* place selected term here */
+        mPlaceOnDrop(drop, mSelected.dataset.term);
+        mSelected.classList.remove('m-selected');
+        mSelected = null;
+      } else if (drop.dataset.placed) {
+        /* return placed term back to pool */
+        mReturnTerm(drop.dataset.placed);
+        drop.dataset.placed = '';
+        drop.querySelector('.m-drop-label').textContent = 'Drop here';
+        drop.classList.remove('m-filled', 'matched-correct', 'matched-wrong');
+      }
+    });
+    drop.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop.click(); }
+    });
+
+    row.appendChild(drop);
+    defsDiv.appendChild(row);
+  });
+
+  /* hide result banner */
+  const res = document.getElementById('matchResult');
+  res.style.display = 'none';
+  res.textContent   = '';
+}
+
+function checkMatching() {
+  let correct = 0;
+  const drops = document.querySelectorAll('.m-drop');
+  drops.forEach(drop => {
+    drop.classList.remove('matched-correct', 'matched-wrong');
+    const placed   = drop.dataset.placed;
+    const expected = drop.dataset.defTerm;
+    if (!placed) return;
+    if (placed === expected) { drop.classList.add('matched-correct'); correct++; }
+    else                     { drop.classList.add('matched-wrong'); }
+  });
+
+  mChecked = true;
+  const total  = matchPairs.length;
+  const result = document.getElementById('matchResult');
+  result.style.display = 'block';
+
+  if (correct === total) {
+    result.style.cssText = 'display:block;margin-top:12px;padding:14px 16px;border-radius:8px;font-size:0.88rem;font-weight:600;background:rgba(26,138,80,0.12);border:1px solid #1a8a50;color:#0d5c30;';
+    result.textContent = `🏆 Perfect! All ${total} pairs matched correctly!`;
+  } else if (correct >= Math.ceil(total * 0.6)) {
+    result.style.cssText = 'display:block;margin-top:12px;padding:14px 16px;border-radius:8px;font-size:0.88rem;font-weight:600;background:rgba(200,121,10,0.1);border:1px solid #c8790a;color:#7a4500;';
+    result.textContent = `✅ Good work! ${correct} out of ${total} correct. Review the highlighted ones and try again.`;
+  } else {
+    result.style.cssText = 'display:block;margin-top:12px;padding:14px 16px;border-radius:8px;font-size:0.88rem;font-weight:600;background:rgba(192,57,43,0.08);border:1px solid #c0392b;color:#7a1a10;';
+    result.textContent = `📖 ${correct} out of ${total} correct. Review the lesson content and try again.`;
+  }
+}
+
+function resetMatching() {
+  mChecked = false;
+  initMatching();
+}
+
+/* =====================================================
+   OUTCOME CHECKLIST
+   ===================================================== */
+const outcomes = [
+  "I can give the meaning of nanotechnology.",
+  "I can discuss the development of nanotechnology and its importance to society.",
+  "I can describe some devices that use nanotechnology.",
+  "I can explain the use of nanotechnology in various fields.",
+  "I can analyze the implications of nanotechnology."
+];
+
+function initChecklist() {
+  const con = document.getElementById('outcomeChecklist');
+  if (!con) return;
+  outcomes.forEach((o, i) => {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(13,59,114,0.2);border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:0.87rem;color:var(--text-soft);border:1px solid transparent;transition:0.2s;';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.style.cssText = 'width:18px;height:18px;accent-color:var(--nano-green);flex-shrink:0;';
+    cb.addEventListener('change', () => {
+      label.style.borderColor = cb.checked ? 'var(--nano-green)' : 'transparent';
+      label.style.color = cb.checked ? 'var(--nano-green)' : 'var(--text-soft)';
+    });
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(o));
+    con.appendChild(label);
+  });
+}
+
+/* =====================================================
+   INITIALIZE ON LOAD
+   ===================================================== */
+window.addEventListener('DOMContentLoaded', () => {
+  initQuiz();
+  initMatching();
+  initChecklist();
+});
+</script>
+
+</body>
+</html>
